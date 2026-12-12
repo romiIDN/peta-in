@@ -1,0 +1,178 @@
+<!-- DeepSeek generated web was used as a reference for design choice direction. -->
+ 
+{% extends "layout.html" %}
+
+{% block title %}Coordinate Converter · {% endblock %}
+
+{% block head %}
+    <meta name="description"
+    content="Convert geographic coordinates between WGS84 Decimal Degrees (DD), Degrees Minutes Seconds (DMS), and UTM formats.">
+    <script src="{{ url_for('static', filename='convert.js') }}"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""></script>
+{% endblock %}
+
+{% block header %}
+        <h1>Coordinate Converter</h1>
+{% endblock %}
+
+{% block main_att %}id="convert-workspace" class="workspace"{% endblock %}
+
+{% block main %}
+    <aside class="aside-panel panel" aria-label="Coordinate conversion panel">
+        <h2 class="panel-title">Converter</h2>
+        <form id="formWGS_DD" class="form-panel panel" autocomplete="off" novalidate>
+            <div>
+                <h3 class="form-title">WGS84 (Decimal Degrees)</h3>
+                <hr>
+            </div>
+            <div class="field-row">
+                <label for="wgsLat">Latitude</label>
+                <div class="input-wrap">
+                    <input id="wgsLat" name="WGS_Lat" type="number" step="any" max="90" min="-90" placeholder="-7.6079" required>
+                    <span class="unit">°</span>
+                </div>
+            </div>
+            <div class="field-row">
+                <label for="wgsLong">Longitude</label>
+                <div class="input-wrap">
+                    <input id="wgsLong" name="WGS_Long" type="number" step="any" max="180" min="-180" placeholder="110.2038" required>
+                    <span class="unit">°</span>
+                </div>
+            </div>
+            <input type="hidden" name="convertID" value="WGS_DD" step="any">
+            <button class="convert-button">Convert</button>
+        </form>
+        <form id="formWGS_DMS" class="form-panel panel" autocomplete="off" novalidate>
+            <div>
+                <h3 class="form-title">WGS84 (Degrees° Minutes' Seconds")</h3>
+                <hr>
+            </div>
+            <div class="field-row">
+                <label for="wgsLatDMS">Latitude (D° M' S")</label>
+                <div class="field-column">
+                    <div class="input-wrap">
+                        <input id="wgsLatDMS" name="WGS_Lat_D" type="number" step="any" max="90" min="-90" placeholder="-7" required>
+                        <span class="unit">°</span>
+                    </div>
+                    <div class="input-wrap">
+                        <input name="WGS_Lat_M" type="number" step="any" max="59" min="0" placeholder="56" required>
+                        <span class="unit">'</span>
+                    </div>
+                    <div class="input-wrap">
+                        <input name="WGS_Lat_S" type="number" step="any" max="59.9999" min="0" placeholder="33.05" required>
+                        <span class="unit">"</span>
+                    </div>
+                </div>
+            </div>
+            <div class="field-row">
+                <label for="wgsLongDMS">Longitude (D° M' S")</label>
+                <div class="field-column">
+                    <div class="input-wrap">
+                        <input id="wgsLongDMS" name="WGS_Long_D" type="number" step="any" max="180" min="-180" placeholder="112" required>
+                        <span class="unit">°</span>
+                    </div>
+                    <div class="input-wrap">
+                        <input name="WGS_Long_M" type="number" step="any" max="59" min="0" placeholder="57" required>
+                        <span class="unit">'</span>
+                    </div>
+                    <div class="input-wrap">
+                        <input name="WGS_Long_S" type="number" step="any" max="59.9999" min="0" placeholder="10.8" required>
+                        <span class="unit">"</span>
+                    </div>
+                </div>
+            </div>
+            <input type="hidden" name="convertID" value="WGS_DMS">
+            <button class="convert-button">Convert</button>
+        </form>
+        <form id="formUTM" class="form-panel panel" autocomplete="off" novalidate>
+            <div>
+                <h3 class="form-title">UTM</h3>
+                <hr>
+            </div>
+            <div class="field-row">
+                <label for="utmX">Easting (X)</label>
+                <div class="input-wrap">
+                    <input id="utmX" name="UTM_X" type="number" step="any" max="900000" min="100000" placeholder="773376.605" required>
+                    <span class="unit">m</span>
+                </div>
+            </div>
+            <div class="field-row">
+                <label for="utmY">Northing (Y)</label>
+                <div class="input-wrap">
+                    <input id="utmY" name="UTM_Y" type="number" step="any" max="10000000" min="0" placeholder="9056484.423" required>
+                    <span class="unit">m</span>
+                </div>
+            </div>
+            <div class="field-column">
+                <div class="field-row">
+                    <label for="utmZone">Zone</label>
+                    <div class="input-wrap">
+                        <input id="utmZone" name="UTM_Zone" type="number" max="60" min="1" placeholder="50" required>
+                    </div>
+                </div>
+                <div class="field-row">
+                    <label>Hemisphere</label>
+                    <div class="field-column">
+                        <label class="radio-group">
+                            <input id="UTM_hemisphere_N" name="UTM_hemisphere" type="radio" value="N" required>
+                            <span>N</span>
+                        </label>
+                        <label class="radio-group">
+                            <input id="UTM_hemisphere_S" name="UTM_hemisphere" type="radio" value="S" required>
+                            <span>S</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <input type="hidden" name="convertID" value="UTM">
+            <button class="convert-button">Convert</button>
+        </form>
+        <details class="convert-history" id="history">
+            <summary>Recent conversions</summary>
+            <ul id="historyList">
+                <li id="historyEmpty">No conversions yet</li>
+            </ul>
+        </details>
+    </aside>
+    <div class="map-panel panel">
+        <p class="panel-hint">
+            <svg class="symbol" color="var(--accent)" version="1.1" viewBox="0 0 135.47 135.47" xmlns="http://www.w3.org/2000/svg">
+            <path class="symbol-shape" d="m67.733 5.2878e-5c-27.857 1.8e-4 -50.539 22.818-50.539 50.77-4e-5 13.994 5.7973 25.883 14.148 38.303 8.3512 12.42 19.392 25.775 31.402 43.73a6.0006 6.0006 0 0 0 9.9746 0c12.01-17.956 23.051-31.31 31.402-43.73 8.3512-12.42 14.15-24.309 14.15-38.303-1.7e-4 -27.951-22.682-50.77-50.539-50.77zm0 12c21.339-7e-5 38.539 17.27 38.539 38.77 3e-5 10.732-4.2833 19.971-12.107 31.607-6.7037 9.97-16.157 22.055-26.434 36.754-10.276-14.698-19.726-26.784-26.43-36.754-7.8241-11.636-12.107-20.876-12.107-31.607 1.3e-4 -21.5 17.201-38.769 38.539-38.77zm0 8.2676c-16.722 1.8e-4 -30.377 13.744-30.377 30.502-1e-4 16.758 13.655 30.504 30.377 30.504 16.722 8e-5 30.375-13.745 30.375-30.504-1.9e-4 -16.758-13.653-30.502-30.375-30.502zm0 12c10.203-6e-5 18.375 8.1954 18.375 18.502 6e-5 10.307-8.1717 18.504-18.375 18.504-10.203-1.2e-4 -18.377-8.1974-18.377-18.504 1.1e-4 -10.306 8.1739-18.502 18.377-18.502z"/>
+            </svg>Pick coordinates from the map
+        </p>
+        <div id="map"></div>
+        <div class="result-card" id="resultCard" hidden>
+            <div class="result-row">
+                <h3 class="result-label">WGS84 DD</h3>
+                <span class="result-value" id="resultDD">-</span>
+            </div>
+            <div class="result-row">
+                <h3 class="result-label">WGS84 DMS</h3>
+                <span class="result-value" id="resultDMS">-</span>
+            </div>
+            <div class="result-row">
+                <h3 class="result-label">UTM</h3>
+                <span class="result-value" id="resultUTM">-</span>
+            </div>
+            <div class="result-actions">
+                <button id="resultCopy" title="Copy result" aria-label="Copy result">
+                    <svg class="symbol" version="1.1" viewBox="0 0 135.47 135.47" xmlns="http://www.w3.org/2000/svg">
+                    <path class="symbol-shape" d="m16.261 2.5e-6c-4.094 0-7.5588 3.4861-7.5588 7.5623v95.531c0 4.0762 3.4648 7.5628 7.5588 7.5628h16.014v17.246c0 4.0743 3.4644 7.5644 7.5587 7.5644h79.375c4.0943 0 7.5566-3.4901 7.5566-7.5644v-95.531c0-4.0743-3.4623-7.5628-7.5566-7.5628h-16.014v-17.246c0-4.0743-3.4644-7.5623-7.5587-7.5623zm4.4415 12h70.492v12.809h-51.361c-4.0943 0-7.5587 3.4885-7.5587 7.5628v66.285h-11.572zm23.572 24.809h70.49v86.658h-70.49v-18.81z"/>
+                    </svg>
+                </button>
+                <button id="resultRecenter" title="Recenter" aria-label="Recenter">
+                    <svg class="symbol" version="1.1" viewBox="0 0 135.47 135.47" xmlns="http://www.w3.org/2000/svg">
+                    <path class="symbol-shape" d="m67.734-2.575e-4a6 6 0 0 0-5.9996 6.0002v16.912c-20.127 2.6898-36.133 18.696-38.823 38.823h-16.912a6 6 0 0 0-6.0002 5.9996 6 6 0 0 0 6.0002 6.0002h16.912c2.6899 20.127 18.696 36.133 38.823 38.823v16.91a6 6 0 0 0 5.9996 6.0002 6 6 0 0 0 6.0001-6.0002v-16.91c20.127-2.6898 36.133-18.696 38.823-38.823h16.91a6 6 0 0 0 6.0001-6.0002 6 6 0 0 0-6.0001-5.9996h-16.91c-2.6899-20.127-18.696-36.133-38.823-38.823v-16.912a6 6 0 0 0-6.0001-6.0002zm0 34.5c18.426 0 33.235 14.808 33.235 33.234 0 18.426-14.809 33.235-33.235 33.235s-33.234-14.809-33.234-33.235c0-18.426 14.808-33.234 33.234-33.234zm0 18.599a14.635 14.635 0 0 0-14.635 14.635 14.635 14.635 0 0 0 14.635 14.635 14.635 14.635 0 0 0 14.635-14.635 14.635 14.635 0 0 0-14.635-14.635z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block footer %} · Coordinate Converter{% endblock %}
