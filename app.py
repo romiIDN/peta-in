@@ -172,4 +172,4 @@ def convert():
         return render_template("index.html")
 
 if __name__ == "__main__":
-    app.run(debug=True) # Development server only.
+    app.run(debug=False) # Development server only.
